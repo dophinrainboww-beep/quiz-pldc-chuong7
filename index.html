@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz Chương 7 — Pháp chế xã hội chủ nghĩa — Pháp luật đại cương</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #f2f5fa; color: #1c2733; min-height: 100vh; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 16px; }
+  header { text-align: center; padding: 22px 10px 8px; }
+  header h1 { font-size: 22px; color: #1f3b63; }
+  header p { color: #5a6b80; font-size: 14px; margin-top: 6px; }
+  .card { background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(31,59,99,.08); padding: 20px; margin-top: 14px; }
+  .btn { display: inline-block; border: none; cursor: pointer; background: #1f6fd6; color: #fff; font-size: 16px; font-weight: 600; padding: 12px 22px; border-radius: 10px; }
+  .btn:hover { background: #185cb4; }
+  .btn.ghost { background: #e8eef7; color: #1f3b63; }
+  .btn.ghost:hover { background: #d7e2f2; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .spread { justify-content: space-between; }
+  label.opt-mode { display: flex; gap: 8px; align-items: center; background: #f2f5fa; border: 2px solid #dbe4f0; border-radius: 10px; padding: 12px 14px; cursor: pointer; flex: 1; min-width: 200px; }
+  label.opt-mode input { accent-color: #1f6fd6; width: 18px; height: 18px; }
+  .chk { display: flex; gap: 8px; align-items: center; font-size: 15px; cursor: pointer; }
+  .chk input { accent-color: #1f6fd6; width: 18px; height: 18px; }
+  .progress { height: 10px; background: #e3eaf4; border-radius: 6px; overflow: hidden; margin: 10px 0 4px; }
+  .progress > div { height: 100%; background: #1f6fd6; width: 0%; transition: width .25s; }
+  .meta { font-size: 14px; color: #5a6b80; display: flex; justify-content: space-between; }
+  .qtext { font-size: 18px; font-weight: 700; line-height: 1.45; margin: 12px 0 16px; }
+  .answers { display: grid; gap: 10px; }
+  .ans { text-align: left; width: 100%; background: #f7f9fc; border: 2px solid #dbe4f0; border-radius: 10px; padding: 13px 15px; font-size: 16px; cursor: pointer; line-height: 1.4; color: #1c2733; -webkit-text-fill-color: #1c2733; opacity: 1; }
+  .ans:disabled { opacity: 1; color: #1c2733; -webkit-text-fill-color: #1c2733; }
+  .ans:hover { border-color: #1f6fd6; }
+  .ans.sel { border-color: #1f6fd6; background: #e8f1fd; }
+  .ans.right { border-color: #1d9d55; background: #e5f7ec; }
+  .ans.wrong { border-color: #d63b3b; background: #fdecec; }
+  .ans .tag { font-weight: 700; margin-right: 8px; color: #1f3b63; }
+  .feedback { margin-top: 14px; font-size: 15px; padding: 12px 14px; border-radius: 10px; display: none; }
+  .feedback.ok { display: block; background: #e5f7ec; color: #146c3c; }
+  .feedback.bad { display: block; background: #fdecec; color: #9c2222; }
+  .note { margin-top: 10px; font-size: 13.5px; color: #8a6d1a; background: #fff7dd; border-radius: 8px; padding: 10px 12px; display: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 6px; margin-top: 12px; }
+  .grid button { border: 1.5px solid #c9d6e8; background: #fff; border-radius: 8px; padding: 8px 0; font-size: 14px; cursor: pointer; }
+  .grid button.done { background: #1f6fd6; color: #fff; border-color: #1f6fd6; }
+  .grid button.cur { outline: 3px solid #f2b01e; }
+  .grid button.bad { background: #d63b3b; border-color: #d63b3b; color: #fff; }
+  .score { text-align: center; }
+  .score .big { font-size: 44px; font-weight: 800; color: #1f3b63; }
+  .review { margin-top: 14px; }
+  .review .item { border-top: 1px solid #e3eaf4; padding: 12px 0; }
+  .review .item b { color: #1f3b63; }
+  .yours { color: #d63b3b; } .correct { color: #1d9d55; font-weight: 600; }
+  .hidden { display: none !important; }
+  .center { text-align: center; }
+  .mt { margin-top: 16px; }
+  .homebtn { position: fixed; top: 12px; right: 12px; width: 46px; height: 46px; border-radius: 50%; border: none; background: #1f6fd6; color: #fff; cursor: pointer; box-shadow: 0 2px 8px rgba(31,59,99,.25); display: flex; align-items: center; justify-content: center; z-index: 50; }
+  .homebtn:hover { background: #185cb4; }
+  .homebtn svg { width: 24px; height: 24px; fill: #fff; }
+  .hist { margin-top: 16px; border-top: 1px solid #e3eaf4; padding-top: 12px; }
+  .hist h3 { font-size: 15px; color: #1f3b63; margin-bottom: 8px; }
+  .hist .hrow { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; padding: 6px 0; border-bottom: 1px dashed #e3eaf4; }
+  .hist .hrow:last-child { border-bottom: none; }
+  .breakdown { font-size: 17px; font-weight: 700; margin-top: 8px; }
+  .breakdown .ok { color: #1d9d55; } .breakdown .bad { color: #d63b3b; } .breakdown .skip { color: #5a6b80; }
+</style>
+</head>
+<body>
+<button class="homebtn" id="btnHome" onclick="goHome()" title="Về trang đầu" aria-label="Về trang đầu"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9a1 1 0 0 1-1 1h-4v-6H11v6H7a1 1 0 0 1-1-1v-9H3z"/></svg></button>
+<div class="wrap">
+  <header>
+    <h1>Quiz Chương 7 — Pháp chế xã hội chủ nghĩa</h1>
+    <p>16 câu trắc nghiệm — làm trực tiếp trên trang này, chấm điểm ngay</p>
+  </header>
+
+  <!-- START -->
+  <div class="card" id="screen-start">
+    <h2 style="font-size:18px;margin-bottom:12px;">Chọn chế độ làm bài</h2>
+    <div class="row">
+      <label class="opt-mode"><input type="radio" name="mode" value="practice" checked>
+        <span><b>Luyện tập</b><br><small>Biết đúng/sai ngay sau mỗi câu</small></span></label>
+      <label class="opt-mode"><input type="radio" name="mode" value="exam">
+        <span><b>Thi thử</b><br><small>Làm hết 16 câu, nộp bài mới chấm (tối đa 16 phút)</small></span></label>
+    </div>
+    <div class="row mt">
+      <label class="chk"><input type="checkbox" id="shuffleQ"> Trộn thứ tự câu hỏi</label>
+      <label class="chk"><input type="checkbox" id="shuffleA"> Trộn thứ tự đáp án</label>
+    </div>
+    <div class="center mt">
+      <button class="btn" onclick="startQuiz()">Bắt đầu làm bài</button>
+    </div>
+    <div class="hist hidden" id="histStart"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="card hidden" id="screen-quiz">
+    <div class="meta"><span id="counter">Câu 1/16</span><span id="timer"></span><span id="scoreLive"></span></div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="qtext" id="qtext"></div>
+    <div class="answers" id="answers"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="note" id="qnote"></div>
+    <div class="row spread mt">
+      <button class="btn ghost" id="btnPrev" onclick="go(-1)">← Câu trước</button>
+      <button class="btn ghost" id="btnGrid" onclick="toggleGrid()">Danh sách câu</button>
+      <button class="btn" id="btnNext" onclick="go(1)">Câu tiếp →</button>
+    </div>
+    <div class="grid hidden" id="grid"></div>
+    <div class="center mt">
+      <button class="btn hidden" id="btnSubmit" onclick="submitQuiz()">Nộp bài &amp; xem kết quả</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="card hidden" id="screen-result">
+    <div class="score">
+      <div class="big" id="finalScore">0/16</div>
+      <p class="breakdown" id="finalBreakdown"></p>
+      <p id="finalMsg" style="margin-top:6px;color:#5a6b80;"></p>
+    </div>
+    <div class="row center mt" style="justify-content:center;">
+      <button class="btn" onclick="location.reload()">Làm lại từ đầu</button>
+      <button class="btn ghost hidden" id="btnRetryWrong" onclick="retryWrong()">Làm lại các câu sai</button>
+    </div>
+    <div class="hist hidden" id="histResult"></div>
+    <div class="review" id="review"></div>
+    <p class="breakdown center" id="finalBreakdown2"></p>
+  </div>
+</div>
+
+<script>
+const DATA_ENC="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";
+let DATA=[];
+window.__qgDecrypt=async function(kb){const raw=Uint8Array.from(atob(DATA_ENC),function(c){return c.charCodeAt(0);});const key=await crypto.subtle.importKey("raw",Uint8Array.from(atob(kb),function(c){return c.charCodeAt(0);}),"AES-GCM",false,["decrypt"]);const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:raw.slice(0,12)},key,raw.slice(12));DATA=JSON.parse(new TextDecoder().decode(pt));};;
+let mode = "practice", order = [], idx = 0, picked = {}, checkedPractice = {}, startAt = null, timerInt = null, finished = false;
+const EXAM_SECONDS = 16 * 60;
+const LETTERS = ["A","B","C","D"];
+
+function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; } return arr; }
+
+const HKEY = "quizHistory:" + location.pathname;
+function loadHist(){ try { return JSON.parse(localStorage.getItem(HKEY)) || []; } catch(e){ return []; } }
+function saveHist(e){ const h = loadHist(); h.push(e); try { localStorage.setItem(HKEY, JSON.stringify(h)); } catch(err){} }
+function fmtTime(t){ const d = new Date(t); const p = n => String(n).padStart(2,'0'); return p(d.getHours()) + ":" + p(d.getMinutes()) + " " + p(d.getDate()) + "/" + p(d.getMonth()+1) + "/" + d.getFullYear(); }
+function renderHistory(){
+  const h = loadHist();
+  const html = h.length ? ("<h3>Lịch sử làm bài — bạn đã làm " + h.length + " lần</h3>" + h.slice().reverse().slice(0,10).map((e, ri) => {
+    const n = h.length - ri;
+    return "<div class='hrow'><span>Lần " + n + " · " + fmtTime(e.t) + " · " + (e.mode === 'exam' ? "Thi thử" : "Luyện tập") + "</span><span><span style='color:#1d9d55;font-weight:600;'>Đúng " + e.right + "</span> · <span style='color:#d63b3b;font-weight:600;'>Sai " + (e.wrong + (e.blank||0)) + "</span> / " + e.total + " câu</span></div>";
+  }).join("") + "<div class='center' style='margin-top:10px;'><button class='btn ghost' style='padding:8px 16px;font-size:14px;' onclick='clearHist()'>Xóa lịch sử</button></div>") : "<h3>Lịch sử làm bài</h3><p style='font-size:14px;color:#5a6b80;'>Bạn chưa làm lần nào. Làm xong một lượt rồi nộp bài, kết quả đúng/sai của từng lần sẽ hiện ở đây.</p>";
+  const hs = document.getElementById('histStart'); if(hs){ hs.innerHTML = html; hs.classList.remove('hidden'); }
+  const hr = document.getElementById('histResult'); if(hr){ hr.innerHTML = h.length ? html : ""; hr.classList.toggle('hidden', !h.length); }
+}
+function clearHist(){ if(confirm("Xóa toàn bộ lịch sử làm bài trên máy này?")){ localStorage.removeItem(HKEY); renderHistory(); } }
+function goHome(){
+  const inQuiz = !document.getElementById('screen-quiz').classList.contains('hidden');
+  if(inQuiz && !finished && Object.keys(picked).length > 0 && !confirm("Bạn đang làm bài dở. Về trang đầu sẽ mất tiến độ bài này. Về trang đầu nhé?")) return;
+  finished = true; clearInterval(timerInt);
+  document.getElementById('screen-quiz').classList.add('hidden');
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-start').classList.remove('hidden');
+  renderHistory();
+  window.scrollTo({top:0});
+}
+
+function startQuiz(subset, forcedMode){
+  mode = forcedMode || (document.querySelector('input[name="mode"]:checked') ? document.querySelector('input[name="mode"]:checked').value : mode);
+  let qs = subset ? subset.slice() : DATA.slice();
+  if(!subset && document.getElementById('shuffleQ').checked) shuffle(qs);
+  order = qs.map(q => {
+    let opts = LETTERS.filter(L => q.options[L] !== undefined && q.options[L] !== null && String(q.options[L]).trim() !== "").map(L => ({letter: L, text: q.options[L]}));
+    if(!subset && document.getElementById('shuffleA').checked) shuffle(opts);
+    return { n: q.n, q: q.q, note: q.note || "", options: opts, answerText: q.options[q.answer] };
+  });
+  idx = 0; picked = {}; checkedPractice = {}; finished = false;
+  document.getElementById('screen-start').classList.add('hidden');
+  document.getElementById('screen-result').classList.add('hidden');
+  document.getElementById('screen-quiz').classList.remove('hidden');
+  document.getElementById('btnSubmit').classList.remove('hidden');
+  startAt = Date.now();
+  clearInterval(timerInt); timerInt = setInterval(tick, 1000); tick();
+  render();
+}
+function tick(){
+  if(finished) return;
+  const el = Math.floor((Date.now()-startAt)/1000);
+  const t = document.getElementById('timer');
+  if(mode === 'exam'){
+    const left = Math.max(0, EXAM_SECONDS - el);
+    t.textContent = "⏱ Còn " + String(Math.floor(left/60)).padStart(2,'0') + ":" + String(left%60).padStart(2,'0');
+    if(left <= 0) finish();
+  } else {
+    t.textContent = "⏱ " + String(Math.floor(el/60)).padStart(2,'0') + ":" + String(el%60).padStart(2,'0');
+  }
+}
+function render(){
+  const item = order[idx];
+  document.getElementById('counter').textContent = "Câu " + (idx+1) + "/" + order.length;
+  document.getElementById('bar').style.width = ((idx+1)/order.length*100) + "%";
+  document.getElementById('qtext').textContent = item.q;
+  const box = document.getElementById('answers'); box.innerHTML = "";
+  item.options.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = "ans";
+    b.innerHTML = '<span class="tag">' + LETTERS[i] + '.</span>' ;
+    b.appendChild(document.createTextNode(o.text));
+    if(picked[idx] === i) b.classList.add('sel');
+    if(mode === 'practice' && checkedPractice[idx]){
+      if(o.text === item.answerText) b.classList.add('right');
+      else if(picked[idx] === i) b.classList.add('wrong');
+    }
+    b.onclick = () => choose(i);
+    box.appendChild(b);
+  });
+  const fb = document.getElementById('feedback');
+  if(mode === 'practice' && checkedPractice[idx]){
+    const ok = picked[idx] !== undefined && item.options[picked[idx]].text === item.answerText;
+    fb.className = "feedback " + (ok ? "ok" : "bad");
+    fb.textContent = ok ? "Đúng rồi!" : "Chưa đúng. Đáp án đúng: " + item.answerText;
+  } else { fb.className = "feedback"; fb.textContent = ""; }
+  const nt = document.getElementById('qnote');
+  if(item.note && mode === 'practice' && checkedPractice[idx]) { nt.style.display = "block"; nt.textContent = item.note; }
+  else { nt.style.display = "none"; }
+  document.getElementById('btnPrev').disabled = idx === 0;
+  document.getElementById('btnNext').disabled = idx === order.length - 1;
+  updateLive(); renderGrid();
+}
+function choose(i){
+  if(finished) return;
+  if(mode === 'practice' && checkedPractice[idx]) return;
+  picked[idx] = i;
+  if(mode === 'practice') checkedPractice[idx] = true;
+  render();
+}
+function updateLive(){
+  document.getElementById('scoreLive').textContent = "";
+}
+function go(d){ idx = Math.min(order.length-1, Math.max(0, idx + d)); render(); window.scrollTo({top:0, behavior:'smooth'}); }
+function toggleGrid(){ document.getElementById('grid').classList.toggle('hidden'); }
+function renderGrid(){
+  const g = document.getElementById('grid'); g.innerHTML = "";
+  order.forEach((it, i) => {
+    const b = document.createElement('button');
+    b.textContent = i + 1;
+    if(picked[i] !== undefined) b.classList.add('done');
+    if(i === idx) b.classList.add('cur');
+    b.onclick = () => { idx = i; render(); };
+    g.appendChild(b);
+  });
+}
+function submitQuiz(){
+  if(finished) return;
+  if(mode === 'practice'){ finish(); return; }
+  const un = order.length - Object.keys(picked).length;
+  if(un > 0 && !confirm("Bạn còn " + un + " câu chưa chọn đáp án. Nộp bài luôn nhé?")) return;
+  finish();
+}
+function finish(){
+  finished = true; clearInterval(timerInt);
+  let right = 0; const wrongIdx = [];
+  order.forEach((it, i) => {
+    const ok = picked[i] !== undefined && it.options[picked[i]].text === it.answerText;
+    if(ok) right++; else wrongIdx.push(i);
+  });
+  document.getElementById('screen-quiz').classList.add('hidden');
+  document.getElementById('screen-result').classList.remove('hidden');
+  document.getElementById('finalScore').textContent = right + "/" + order.length;
+  let answeredWrong = 0, blank = 0;
+  order.forEach((it, i) => { if(picked[i] === undefined) blank++; else if(it.options[picked[i]].text !== it.answerText) answeredWrong++; });
+  const bd = "<span class='ok'>Đúng: " + right + " câu</span> · <span class='bad'>Sai: " + answeredWrong + " câu</span>" + (blank ? " · <span class='skip'>Chưa làm: " + blank + " câu</span>" : "");
+  document.getElementById('finalBreakdown').innerHTML = bd;
+  document.getElementById('finalBreakdown2').innerHTML = bd;
+  if(order.length === DATA.length) saveHist({ t: Date.now(), mode: mode, total: order.length, right: right, wrong: answeredWrong, blank: blank });
+  renderHistory();
+  const pct = Math.round(right / order.length * 100);
+  document.getElementById('finalMsg').textContent = "Đúng " + pct + "%" + (wrongIdx.length ? " — xem lại " + wrongIdx.length + " câu sai ở dưới nhé." : " — xuất sắc, đúng hết!");
+  const btn = document.getElementById('btnRetryWrong');
+  btn.classList.toggle('hidden', wrongIdx.length === 0);
+  const rv = document.getElementById('review'); rv.innerHTML = wrongIdx.length ? "<h3 style='margin-bottom:6px;'>Các câu làm sai / chưa làm:</h3>" : "";
+  wrongIdx.forEach(i => {
+    const it = order[i];
+    const div = document.createElement('div'); div.className = "item";
+    const your = picked[i] === undefined ? "(chưa chọn)" : it.options[picked[i]].text;
+    div.innerHTML = "<b>Câu " + it.n + ":</b> " + it.q + "<br><span class='yours'>Bạn chọn: " + your + "</span><br><span class='correct'>Đáp án đúng: " + it.answerText + "</span>" + (it.note ? "<br><small style='color:#8a6d1a'>" + it.note + "</small>" : "");
+    rv.appendChild(div);
+  });
+  window.scrollTo({top:0});
+}
+function retryWrong(){
+  const wrongKeys = order.filter((it, i) => !(picked[i] !== undefined && it.options[picked[i]].text === it.answerText)).map(it => it.n + "|" + it.q);
+  const subset = DATA.filter(q => wrongKeys.includes(q.n + "|" + q.q));
+  startQuiz(subset, 'practice');
+}
+renderHistory();
+</script>
+<!-- QUIZ-GATE-START -->
+<style>
+#qg-overlay{position:fixed;inset:0;background:#f2f5fa;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#qg-box{background:#fff;border-radius:14px;box-shadow:0 4px 24px rgba(31,59,99,.15);max-width:420px;width:100%;padding:26px 22px;text-align:center}
+#qg-box h2{font-size:19px;color:#1f3b63;margin-bottom:8px}
+#qg-box p{font-size:14px;color:#5a6b80;margin-bottom:14px;line-height:1.5}
+#qg-box input{width:100%;padding:12px;border:1.5px solid #cfd9e6;border-radius:9px;font-size:15px;margin-bottom:10px}
+#qg-box button{width:100%;padding:13px;border:0;border-radius:9px;background:#1f5fa8;color:#fff;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:8px}
+#qg-box button.secondary{background:#e8eef6;color:#1f3b63}
+#qg-msg{font-size:14px;min-height:20px;margin-bottom:8px}
+#qg-msg.err{color:#c0392b}#qg-msg.ok{color:#1e8449}
+#qg-watermark{position:fixed;right:10px;bottom:8px;z-index:99998;font-size:12px;color:rgba(31,59,99,.45);pointer-events:none;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+</style>
+<div id="qg-overlay"><div id="qg-box">
+<h2>Xác nhận người học</h2>
+<p id="qg-intro">Nhập họ tên của bạn để đăng ký vào làm bài. Sau khi được người bán xác nhận, bạn sẽ nhận mã riêng để kích hoạt trên thiết bị này.</p>
+<div id="qg-msg"></div>
+<input id="qg-name" placeholder="Họ và tên" autocomplete="name">
+<input id="qg-phone" placeholder="Số điện thoại (không bắt buộc)" autocomplete="tel">
+<input id="qg-code" placeholder="Mã kích hoạt" style="display:none;text-transform:uppercase">
+<button id="qg-register">Đăng ký vào làm bài</button>
+<button id="qg-have-code" class="secondary">Tôi đã có mã kích hoạt</button>
+<button id="qg-activate" style="display:none">Kích hoạt</button>
+</div></div>
+<script>
+(function(){
+var API="https://quiz-gate.quizgate-nam.workers.dev";
+var SUBJECT="pldc";var QUIZ="pldc-chuong7";
+function ls(k,v){if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}
+var deviceId=ls("qg_device");
+if(!deviceId){deviceId="d"+Math.random().toString(36).slice(2)+Date.now().toString(36);ls("qg_device",deviceId);}
+var msg=document.getElementById("qg-msg");
+function show(t,cls){msg.textContent=t;msg.className=cls||"";}
+function openQuiz(name,dkey){
+  var done=function(){
+    var o=document.getElementById("qg-overlay");if(o)o.remove();
+    var w=document.createElement("div");w.id="qg-watermark";w.textContent="Bài làm của: "+name;
+    document.body.appendChild(w);
+  };
+  if(window.__qgDecrypt&&dkey){
+    window.__qgDecrypt(dkey).then(done).catch(function(){show("Không mở được nội dung bài. Tải lại trang hoặc liên hệ người bán.","err");});
+  }else done();
+}
+function post(path,data){
+  return fetch(API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)})
+    .then(function(r){return r.json().then(function(j){return{status:r.status,body:j};});});
+}
+var session=ls("qg_session_"+SUBJECT);
+if(session){
+  post("/validate",{session:session,subject:SUBJECT,deviceId:deviceId}).then(function(res){
+    if(res.body.ok){openQuiz(res.body.name,res.body.dkey);}
+    else{localStorage.removeItem("qg_session_"+SUBJECT);show("Phiên đã hết hạn hoặc bị khóa, vui lòng đăng ký lại.","err");}
+  }).catch(function(){show("Không kết nối được hệ thống xác nhận, kiểm tra mạng rồi tải lại trang.","err");});
+}
+var nameInput=document.getElementById("qg-name");
+if(ls("qg_name"))nameInput.value=ls("qg_name");
+document.getElementById("qg-register").onclick=function(){
+  var name=nameInput.value.trim();
+  if(!name){show("Bạn nhập họ tên trước nhé.","err");return;}
+  ls("qg_name",name);
+  show("Đang gửi đăng ký...");
+  post("/register",{name:name,phone:document.getElementById("qg-phone").value.trim(),quiz:QUIZ,subject:SUBJECT,deviceId:deviceId})
+  .then(function(res){
+    if(res.body.status==="pending")show("Đã ghi nhận đăng ký của "+name+". Vui lòng chờ người bán xác nhận, sau đó bấm \"Tôi đã có mã kích hoạt\" để nhập mã.","ok");
+    else if(res.body.status==="approved")show("Bạn đã được xác nhận. Bấm \"Tôi đã có mã kích hoạt\" để nhập mã người bán gửi.","ok");
+    else if(res.body.status==="active")show("Thiết bị này đã kích hoạt. Nếu không vào được, liên hệ người bán.","ok");
+    else if(res.body.status==="locked")show("Tài khoản đã bị khóa. Liên hệ người bán.","err");
+    else show(res.body.error||"Có lỗi, thử lại sau.","err");
+  }).catch(function(){show("Không kết nối được hệ thống, kiểm tra mạng rồi thử lại.","err");});
+};
+document.getElementById("qg-have-code").onclick=function(){
+  document.getElementById("qg-code").style.display="block";
+  document.getElementById("qg-activate").style.display="block";
+  document.getElementById("qg-register").style.display="none";
+  this.style.display="none";
+  show("Nhập mã kích hoạt người bán đã gửi cho bạn.");
+};
+document.getElementById("qg-activate").onclick=function(){
+  var name=nameInput.value.trim();
+  var code=document.getElementById("qg-code").value.trim();
+  if(!name||!code){show("Nhập đủ họ tên và mã kích hoạt nhé.","err");return;}
+  ls("qg_name",name);
+  show("Đang kích hoạt...");
+  post("/activate",{name:name,code:code,subject:SUBJECT,deviceId:deviceId}).then(function(res){
+    if(res.body.ok){ls("qg_session_"+SUBJECT,res.body.session);openQuiz(res.body.name,res.body.dkey);}
+    else show(res.body.error||"Kích hoạt không thành công.","err");
+  }).catch(function(){show("Không kết nối được hệ thống, kiểm tra mạng rồi thử lại.","err");});
+};
+})();
+</script>
+<!-- QUIZ-GATE-END -->
+
+</body>
+</html>
